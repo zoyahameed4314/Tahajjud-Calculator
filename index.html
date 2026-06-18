@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidirectional Tahajjud & Night-Thirds Calculator</title>
+    <meta name="description" content="Calculate your exact Tahajjud prayer time and the thirds of the Islamic night instantly. Use our bidirectional night calculator to find the most virtuous time to pray based on your local Maghrib and Fajr times.">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Bidirectional Tahajjud & Night-Thirds Calculator",
+          "description": "An interactive utility to calculate the exact thirds of the Islamic night and the optimal time for Tahajjud prayer based on local Maghrib and Fajr times.",
+          "applicationCategory": "UtilityApplication",
+          "operatingSystem": "All",
+          "offers": {
+            "@type": "Offer",
+            "price": "0"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Tahajjud prayer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tahajjud is an Islamic voluntary night prayer (Qiyam al-Layl) performed after waking up from sleep. It is highly recommended and holds immense spiritual reward, especially when performed in the last third of the night."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How is the Islamic night calculated?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In Islamic tradition, the night begins at Maghrib (sunset) and ends at Fajr (true dawn). The total duration between these two times is divided by three to find the 'thirds' of the night."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How many Rakats are prayed in Tahajjud?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tahajjud is prayed in pairs of two Rakats. It is commonly performed as 2 to 8 Rakats, followed by the Witr prayer, imitating the practice of Prophet Muhammad (peace be upon him)."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">
+                <span>✦</span> TahajjudCalculator
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="active">Calculator</a>
+                <a href="blog.html">Blog</a>
+                <a href="about.html">About</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="glass-card">
+            <h1>Night-Thirds & Tahajjud Calculator</h1>
+            <p class="subtitle">Calculate the exact thirds of the Islamic night with precision math.</p>
+
+            <div class="location-btn-wrapper">
+                <button id="use-location-btn" class="btn btn-small">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Use Auto-Location
+                    <div class="spinner"></div>
+                </button>
+                <div class="api-status">
+                    <div id="api-status-dot" class="status-dot"></div>
+                    <span id="api-status-text">Manual Mode</span>
+                </div>
+            </div>
+
+            <div class="calculator-grid">
+                <div class="input-panel">
+                    <div class="input-group">
+                        <label for="maghrib-time">Maghrib (Sunset) Time</label>
+                        <input type="time" id="maghrib-time" value="18:00">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fajr-time">Fajr (Dawn) Time</label>
+                        <input type="time" id="fajr-time" value="05:00">
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab-btn active" data-target="mode-1">Boundaries</button>
+                        <button class="tab-btn" data-target="mode-2">Time Checker</button>
+                    </div>
+
+                    <div id="mode-1" class="tab-content active">
+                        <p style="font-size: 0.9rem; margin-bottom: 1rem;">Adjust the Maghrib and Fajr times above to see the precise boundaries of the Islamic night.</p>
+                        
+                        <div class="progress-container">
+                            <div class="progress-labels">
+                                <span>Maghrib</span>
+                                <span>Fajr</span>
+                            </div>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-segment segment-1" style="width: 33.33%"></div>
+                                <div class="progress-segment segment-2" style="width: 33.33%"></div>
+                                <div class="progress-segment segment-3" style="width: 33.34%"></div>
+                            </div>
+                            <div class="progress-labels" style="margin-top: 0.5rem; justify-content: space-around; color: var(--accent-gold);">
+                                <span>1st Third</span>
+                                <span>2nd Third</span>
+                                <span>Last Third</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mode-2" class="tab-content">
+                        <div class="input-group">
+                            <label for="current-time">Time to Check</label>
+                            <input type="time" id="current-time">
+                        </div>
+                        <div id="time-status-badge" class="status-badge status-waiting">Checking...</div>
+                        <p id="time-status-text" style="font-size: 0.9rem; text-align: center; margin-top: 1rem;"></p>
+                    </div>
+                </div>
+
+                <div class="results-panel">
+                    <div class="result-item">
+                        <span class="result-label">Total Night Duration</span>
+                        <span class="result-value" id="night-duration">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Islamic Midnight (Nifs al-Layl)</span>
+                        <span class="result-value" id="islamic-midnight">--</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="result-label">Tahajjud (Last Third Starts)</span>
+                        <span class="result-value" id="tahajjud-start">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="content-section seo-content">
+            <h2>Understanding the Tahajjud Prayer and the Islamic Night</h2>
+            <p>The Tahajjud prayer, also known as Qiyam al-Layl (standing in the night), is one of the most virtuous and highly recommended voluntary acts of worship in Islam. Performing prayers during the quietest hours of the night brings a deep sense of spiritual tranquility and proximity to the Divine. But calculating the precise time for this prayer—specifically the last third of the night—requires an understanding of how the Islamic night is structured according to Sharia (Islamic law).</p>
+
+            <h3>What is Tahajjud Prayer?</h3>
+            <p>Tahajjud refers to the voluntary prayer performed after waking up from sleep during the night. Unlike the five obligatory daily prayers, Tahajjud is a personal, intimate conversation with the Creator. The Quran highlights the majesty of those who forgo their beds in the darkness of the night to remember Allah. It is an established Sunnah of Prophet Muhammad (peace be upon him), who regularly performed this prayer and encouraged his companions to do the same, describing it as the practice of the righteous people before them, a means of attaining closeness to the Lord, and an expiation for sins.</p>
+
+            <h3>How is the Islamic Night Calculated According to Sharia?</h3>
+            <p>In the Islamic calendar and timekeeping system, the "day" actually begins at Maghrib (sunset). Consequently, the night is universally defined as the total duration starting from Maghrib and concluding exactly at the entry of Fajr (true dawn). Because the length of the night expands and contracts dramatically throughout the year based on the seasons and your geographical latitude, the Islamic midnight and the thirds of the night are not fixed at specific clock times.</p>
+            <p>Our bidirectional calculator implements the exact Sharia-compliant mathematical formula to identify these boundaries. First, the total elapsed minutes between the local Maghrib time and the local Fajr time are calculated to yield the total night duration. Second, the Islamic midnight (Nifs al-Layl) is calculated by adding precisely half of this total duration to the Maghrib time. Finally, the night is divided into three equal segments. The final segment is known as the "last third of the night."</p>
+
+            <h3>The Spiritual Importance of the Last Third of the Night</h3>
+            <p>The final third of the night holds a uniquely profound status in Islamic spirituality. This period is the designated, peak window for the acceptance of supplications (Du'a) and seeking forgiveness. According to widely authenticated hadith literature (including reports collected by Bukhari and Muslim), Prophet Muhammad (peace be upon him) taught that during the last third of every night, Allah descends to the lowest heaven in a manner that befits His majesty, and He asks: "Who is calling upon Me, that I may answer him? Who is asking from Me, that I may give him? Who is seeking My forgiveness, that I may forgive him?"</p>
+            <p>For this reason, waking up specifically during the last third is seen as the greatest opportunity for achieving answered prayers. Using our exact time checker allows believers to pinpoint this crucial window regardless of changing seasons or when traveling across different time zones.</p>
+
+            <h3>How Many Rakats are Traditionally Performed?</h3>
+            <p>The Tahajjud prayer has a highly flexible structure, designed to accommodate the varying capacities of individuals. It is traditionally performed in pairs of two Rakats (units of prayer). The minimum recommended performance is two Rakats, but many choose to pray four, six, or eight Rakats, finishing their nighttime worship with the odd-numbered Witr prayer. Aisha (may Allah be pleased with her) reported that the Prophet (peace be upon him) would typically pray eleven Rakats in total (eight of Tahajjud, followed by three of Witr). Irrespective of the quantity, the focus during Tahajjud is on the quality of devotion, the length of the recitation, and the sincerity of the heart.</p>
+            <p>We designed this multi-mode calculation hub to remove the guesswork out of night computations. Whether you are aiming to catch the exact moment the last third begins, or trying to verify if your current time falls within the highly blessed bounds of Tahajjud, this client-side utility provides instant, mathematically pristine answers to keep your spiritual routine intact without storing or tracking any of your personal data.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="logo" style="font-size: 1.2rem;">
+                <span>✦</span> TahajjudCalculator
+            </div>
+            <div class="footer-links">
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms-of-service.html">Terms of Service</a>
+                <a href="sitemap.html">Sitemap</a>
+            </div>
+            <div class="copyright">
+                &copy; 2026 TahajjudCalculator. All rights reserved. Calculations are approximate.
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
